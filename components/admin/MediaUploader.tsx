@@ -6,7 +6,15 @@ import ImageCropper from './ImageCropper';
 import { ACCEPTED_EXTENSIONS, IMAGE_SPECS, type ImagePurpose } from '@/lib/image-specs';
 import { prepareImageForUpload, validateImageFile } from '@/lib/client-image';
 
-const PURPOSES: ImagePurpose[] = ['general', 'hero', 'featured', 'article', 'about', 'footer'];
+const PURPOSES: ImagePurpose[] = [
+  'general',
+  'gallery',
+  'hero',
+  'featured',
+  'article',
+  'about',
+  'footer',
+];
 
 export default function MediaUploader() {
   const router = useRouter();

@@ -1,43 +1,55 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { dbConnect } from '@/lib/db';
-import { Media } from '@/lib/models';
+import { GalleryItem, Media } from '@/lib/models';
 import {
   ACCEPTED_MIME_TYPES,
   IMAGE_SPECS,
   MAX_REQUEST_BYTES,
   MAX_UPLOAD_BYTES,
+  STORAGE_FOLDERS,
+  THUMBNAIL_WIDTH,
   type ImagePurpose,
 } from '@/lib/image-specs';
+import { deleteObject, isS3Configured, putObject, storageBucket } from '@/lib/storage';
 
 /** Legacy location for images stored before uploads moved into the database. */
 const LEGACY_UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads');
 
+/** Everything written to object storage sits under one prefix. */
+const KEY_PREFIX = 'cms-media';
+
 export type SavedImage = {
+  id: string;
   url: string;
+  thumbnailUrl: string;
   width: number;
   height: number;
   size: number;
+  /** True when an identical image was already in the library and was reused. */
+  duplicate: boolean;
 };
 
 /**
  * Validates, normalises and stores an uploaded image.
  *
- * The bytes are kept in MongoDB rather than on disk. That keeps uploads working
- * on hosts with a read-only filesystem (Vercel and other serverless platforms)
- * without introducing a separate object store, and means the images travel with
- * the database in a backup.
- *
  * Everything is re-encoded to WebP, which also strips any payload hidden in the
- * original file, and images with a fixed spec are resized and centre-cropped to
- * exactly that size so the layout never shifts.
+ * original file, and images with a fixed spec are resized and cropped to
+ * exactly that size so the layout never shifts. A thumbnail is generated for
+ * the library grid and the gallery.
+ *
+ * The bytes go to S3 when it is configured and to MongoDB otherwise; either
+ * way the asset is addressed by /api/media/<id>.webp, so references to it never
+ * depend on where it is kept.
  */
 export async function saveUpload(
   file: File,
   purpose: ImagePurpose = 'general',
-  alt = ''
+  alt = '',
+  uploadedBy: string | null = null
 ): Promise<SavedImage> {
   if (!file || typeof file === 'string' || file.size === 0) {
     throw new Error('No file was received.');
@@ -56,6 +68,16 @@ export async function saveUpload(
 
   const spec = IMAGE_SPECS[purpose];
   const inputBuffer = Buffer.from(await file.arrayBuffer());
+
+  // Confirm the bytes really are one of the accepted image formats rather than
+  // trusting the declared type, and fail before anything is stored.
+  const probe = await sharp(inputBuffer, { failOn: 'error' })
+    .metadata()
+    .catch(() => null);
+
+  if (!probe || !['jpeg', 'png', 'webp'].includes(probe.format ?? '')) {
+    throw new Error('That file is not a readable JPG, PNG or WebP image.');
+  }
 
   const base = sharp(inputBuffer, { failOn: 'error' }).rotate(); // honour EXIF orientation
 
@@ -88,32 +110,117 @@ export async function saveUpload(
   }
 
   const { data, info } = encoded;
+  const checksum = createHash('sha256').update(data).digest('hex');
 
   await dbConnect();
+
+  // The same photo uploaded twice for the same purpose produces identical
+  // bytes — reuse the existing asset instead of storing it again.
+  const existing = await Media.findOne({ checksum, purpose, status: 'active' }).lean();
+  if (existing) {
+    const found = existing as any;
+    return {
+      id: String(found._id),
+      url: found.url,
+      thumbnailUrl: `${found.url}?size=thumb`,
+      width: found.width ?? info.width,
+      height: found.height ?? info.height,
+      size: found.size ?? data.length,
+      duplicate: true,
+    };
+  }
+
+  const thumbnail = await sharp(data)
+    .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true, kernel: 'lanczos3' })
+    .webp({ quality: 72, effort: 4 })
+    .toBuffer();
 
   const media = new Media({
     url: 'pending',
     filename: `${purpose}-${Date.now().toString(36)}.webp`,
     originalName: file.name?.slice(0, 180) ?? '',
-    data,
     mimeType: 'image/webp',
     width: info.width,
     height: info.height,
     size: data.length,
     alt,
     purpose,
+    checksum,
+    uploadedBy,
+    status: 'active',
   });
 
   // The record's own id forms its permanent, immutable URL.
   media.url = `/api/media/${media._id}.webp`;
-  await media.save();
 
-  return { url: media.url, width: info.width, height: info.height, size: data.length };
+  if (isS3Configured()) {
+    const folder = STORAGE_FOLDERS[purpose] ?? 'general';
+    const objectKey = `${KEY_PREFIX}/${folder}/${media._id}.webp`;
+    const thumbnailKey = `${KEY_PREFIX}/thumbnails/${media._id}.webp`;
+
+    // Upload first: a failure here must not leave a database record pointing
+    // at an object that does not exist.
+    await putObject(objectKey, data, 'image/webp');
+    try {
+      await putObject(thumbnailKey, thumbnail, 'image/webp');
+    } catch (error) {
+      await deleteObject(objectKey);
+      throw error;
+    }
+
+    media.storage = 's3';
+    media.bucket = storageBucket();
+    media.objectKey = objectKey;
+    media.thumbnailKey = thumbnailKey;
+
+    try {
+      await media.save();
+    } catch (error) {
+      // Equally, a database failure must not leave objects behind.
+      await deleteObject(objectKey);
+      await deleteObject(thumbnailKey);
+      throw error;
+    }
+  } else {
+    media.storage = 'db';
+    media.data = data;
+    media.thumbnailData = thumbnail;
+    await media.save();
+  }
+
+  // A photograph filed under the gallery purpose belongs on the Gallery page
+  // the moment it is uploaded — wherever in the CMS it was uploaded from.
+  if (purpose === 'gallery') {
+    try {
+      const last = await GalleryItem.findOne().sort({ order: -1 }).select('order').lean();
+      await GalleryItem.create({
+        media: media._id,
+        title: '',
+        description: '',
+        status: 'published',
+        order: ((last as any)?.order ?? 0) + 1,
+      });
+    } catch (error) {
+      // The image itself is saved; the CMS gallery screen recreates a missing
+      // entry on its next load, so this must not fail the upload.
+      console.error('Could not add the upload to the gallery:', error);
+    }
+  }
+
+  return {
+    id: String(media._id),
+    url: media.url,
+    thumbnailUrl: `${media.url}?size=thumb`,
+    width: info.width,
+    height: info.height,
+    size: data.length,
+    duplicate: false,
+  };
 }
 
 /**
- * Removes an image from the library. Handles both database-backed images and
- * files left on disk by an earlier version.
+ * Removes an image from the library, including its objects in S3 and any
+ * file left on disk by an earlier version of the site.
  */
 export async function deleteUpload(url?: string | null): Promise<void> {
   if (!url) return;
@@ -121,7 +228,17 @@ export async function deleteUpload(url?: string | null): Promise<void> {
   await dbConnect();
 
   if (url.startsWith('/api/media/')) {
-    await Media.deleteOne({ url });
+    const record = (await Media.findOne({ url }).lean()) as any;
+    if (!record) return;
+
+    if (record.storage === 's3') {
+      await deleteObject(record.objectKey, record.bucket || undefined);
+      await deleteObject(record.thumbnailKey, record.bucket || undefined);
+    }
+
+    await Media.deleteOne({ _id: record._id });
+    // A gallery entry without its photograph would render as a broken card.
+    await GalleryItem.deleteMany({ media: record._id });
     return;
   }
 

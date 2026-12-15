@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import ImageCropper from './ImageCropper';
+import MediaPicker from './MediaPicker';
 import { ACCEPTED_EXTENSIONS, IMAGE_SPECS, type ImagePurpose } from '@/lib/image-specs';
 import { prepareImageForUpload, validateImageFile } from '@/lib/client-image';
 
@@ -40,6 +41,8 @@ export default function ImageField({
   const [pending, setPending] = useState<File | null>(null);
   /** The last original chosen, kept so the crop can be adjusted after upload. */
   const [lastOriginal, setLastOriginal] = useState<File | null>(null);
+  /** Whether the media library is open for this field. */
+  const [picking, setPicking] = useState(false);
 
   function choose(file: File) {
     const problem = validateImageFile(file);
@@ -191,6 +194,14 @@ export default function ImageField({
             <button
               type="button"
               className="a-btn a-btn--secondary"
+              onClick={() => setPicking(true)}
+              disabled={busy}
+            >
+              Choose from Media Library
+            </button>
+            <button
+              type="button"
+              className="a-btn a-btn--secondary"
               onClick={() => fileRef.current?.click()}
               disabled={busy}
             >
@@ -252,6 +263,23 @@ export default function ImageField({
           onCancel={cancelCrop}
           onSkip={handleSkip}
           onCropped={handleCropped}
+        />
+      )}
+
+      {picking && (
+        <MediaPicker
+          purpose={purpose}
+          onClose={() => setPicking(false)}
+          onSelect={(items) => {
+            const chosen = items[0];
+            setPicking(false);
+            if (!chosen) return;
+            // Reusing an asset is just pointing at it — nothing is copied.
+            setUrl(chosen.url);
+            setLastOriginal(null);
+            setError('');
+            onChange?.(chosen.url);
+          }}
         />
       )}
     </div>

@@ -146,23 +146,15 @@ const PAGES = [
     ],
   },
   {
-    key: 'media',
-    eyebrow: 'Media',
-    title: 'Features, talks and appearances',
-    intro: 'Selected coverage, conversations and public appearances.',
+    key: 'journey',
+    eyebrow: 'Gallery',
+    title: 'Moments along the way',
+    intro:
+      'A photographic record of the people, places and occasions that have shaped the work.',
     body: '',
-    sections: [
-      {
-        heading: 'On building communities that outlast us',
-        meta: 'Conversation · 2026',
-        body: '<p>A long-form conversation on opportunity, stewardship and the responsibility of those who have been given a platform.</p>',
-      },
-      {
-        heading: 'Nature, leadership and the long view',
-        meta: 'Keynote · 2025',
-        body: '<p>A talk on what the natural world teaches us about patience, systems and consequence.</p>',
-      },
-    ],
+    // The Gallery page draws its photographs from the media library, which is filled
+    // from the Media Library in the CMS, so it seeds with no text sections.
+    sections: [],
   },
   {
     key: 'contact',

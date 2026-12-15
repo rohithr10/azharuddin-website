@@ -10,16 +10,22 @@ stored in the website's code.
 | Stored there | What it holds |
 | --- | --- |
 | `articles` | Every journal article, published and draft |
-| `pages` | About Me, My Views, Media, Contact, Journal |
+| `pages` | About Me, My Views, Gallery, Contact, Journal |
 | `settings` | Site name, homepage wording, social links, footer |
-| `categories` | The journal filters |
+| `categories` | The journal filters and the gallery collections |
 | `media` | **The image files themselves**, as data |
+| `galleryitems` | The Gallery: each photograph's caption, collection, order and whether it is shown |
 | `messages` | Contact form enquiries |
 | `users` | The Content Manager sign-in |
 
 The detail that matters: **uploaded photographs are stored inside the database, not as files on
 a disk.** A database backup therefore contains the images too — and losing the database loses
 the images with it. There is no second copy anywhere.
+
+(If the site is later switched to Amazon S3 storage — see `docs/S3-SETUP.md` — the images live
+in the bucket instead, and a backup then means *both* a database dump and the bucket. The
+`galleryitems` and `media` records still have to be backed up either way, because they hold the
+captions, descriptions and ordering.)
 
 ## Keep your own originals
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
+import { storageStatus } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -79,7 +80,15 @@ export async function GET() {
 
       const collections = await connection.db?.listCollections().toArray();
       const counts: Record<string, number> = {};
-      for (const name of ['articles', 'categories', 'pages', 'settings', 'users']) {
+      for (const name of [
+        'articles',
+        'categories',
+        'pages',
+        'settings',
+        'users',
+        'media',
+        'galleryitems',
+      ]) {
         if (collections?.some((c) => c.name === name)) {
           counts[name] = await connection.db!.collection(name).countDocuments();
         }
@@ -122,6 +131,22 @@ export async function GET() {
   } else {
     checks.database = { status: 'skipped', reason: 'No MONGODB_URI to connect with.' };
   }
+
+  /* ---- Media storage ---- */
+  const storage = storageStatus();
+  checks.mediaStorage =
+    storage.provider === 's3'
+      ? {
+          status: 'S3',
+          bucket: storage.bucket,
+          region: storage.region,
+          credentials: storage.credentials,
+          note: 'New uploads go to the bucket. Assets already in the database keep serving from there.',
+        }
+      : {
+          status: 'database',
+          note: 'Uploads are stored in MongoDB. Set AWS_S3_BUCKET_NAME and AWS_REGION to use S3 instead — see docs/S3-SETUP.md.',
+        };
 
   return NextResponse.json(
     { ok, environment: process.env.NODE_ENV, checks },

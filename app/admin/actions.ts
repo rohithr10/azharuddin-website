@@ -5,7 +5,16 @@ import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
 import { headers } from 'next/headers';
 import { dbConnect } from '@/lib/db';
-import { Article, Category, Media, Message, Page, Settings, User } from '@/lib/models';
+import {
+  Article,
+  Category,
+  GalleryItem,
+  Media,
+  Message,
+  Page,
+  Settings,
+  User,
+} from '@/lib/models';
 import {
   clearAttempts,
   createSessionCookie,
@@ -551,30 +560,206 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   const url = String(formData.get('url') ?? '');
   if (!url) return;
 
-  // Refuse to orphan an image that a page or article is still using.
-  const [articleUse, settingsUse, pageUse] = await Promise.all([
+  const asset = await Media.findOne({ url }).select('_id').lean();
+
+  // Refuse to orphan an image that a page, article or gallery entry still uses.
+  const [articleUse, settingsUse, pageUse, galleryUse] = await Promise.all([
     Article.countDocuments({ image: url }),
     Settings.countDocuments({
       $or: [{ heroImage: url }, { aboutImage: url }, { footerImage: url }],
     }),
     Page.countDocuments({ $or: [{ image: url }, { 'sections.image': url }] }),
+    (asset as any)?._id ? GalleryItem.countDocuments({ media: (asset as any)._id }) : 0,
   ]);
 
-  if (articleUse + settingsUse + pageUse > 0) return;
+  if (articleUse + settingsUse + pageUse + galleryUse > 0) return;
 
   await deleteUpload(url);
   revalidatePath('/admin/media');
 }
 
+/** Alt text and title are editable without re-uploading the file. */
 export async function updateMediaAltAction(formData: FormData): Promise<void> {
   await requireSession();
   await dbConnect();
 
   const id = String(formData.get('id') ?? '');
-  const alt = sanitizeText(formData.get('alt'), 200);
-  await Media.updateOne({ _id: id }, { $set: { alt } });
+  if (!id) return;
+
+  const update: Record<string, string> = { alt: sanitizeText(formData.get('alt'), 200) };
+  if (formData.has('title')) update.title = sanitizeText(formData.get('title'), 160);
+
+  await Media.updateOne({ _id: id }, { $set: update });
 
   revalidatePath('/admin/media');
+  revalidatePath('/admin/journey');
+  revalidatePath('/journey');
+}
+
+/* ================================================================
+ * Gallery
+ * ================================================================ */
+
+/** Adds one or more existing library assets to the gallery. */
+export async function addGalleryItemsAction(
+  _prev: ActionState | undefined,
+  formData: FormData
+): Promise<ActionState> {
+  await requireSession();
+  await dbConnect();
+
+  const ids = String(formData.get('mediaIds') ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => /^[a-f0-9]{24}$/i.test(id));
+
+  if (ids.length === 0) {
+    return { error: 'Choose at least one image from the media library.' };
+  }
+
+  const assets = await Media.find({ _id: { $in: ids } }).select('_id originalName alt').lean();
+  if (assets.length === 0) {
+    return { error: 'Those images are no longer in the library.' };
+  }
+
+  // Skip assets already in the gallery so adding twice cannot duplicate a card.
+  const existing = await GalleryItem.find({ media: { $in: ids } }).select('media').lean();
+  const alreadyThere = new Set(existing.map((item: any) => String(item.media)));
+
+  const last = await GalleryItem.findOne().sort({ order: -1 }).select('order').lean();
+  let order = ((last as any)?.order ?? 0) + 1;
+
+  const toCreate = (assets as any[])
+    .filter((asset) => !alreadyThere.has(String(asset._id)))
+    .map((asset) => ({
+      media: asset._id,
+      title: '',
+      description: '',
+      status: 'published' as const,
+      order: order++,
+    }));
+
+  if (toCreate.length > 0) await GalleryItem.insertMany(toCreate);
+
+  // The library is the source of truth for what belongs in the gallery, so
+  // adding a photograph files it under the gallery purpose as well.
+  await Media.updateMany(
+    { _id: { $in: (assets as any[]).map((asset) => asset._id) } },
+    { $set: { purpose: 'gallery' } }
+  );
+
+  revalidatePath('/admin/journey');
+  revalidatePath('/journey');
+
+  const skipped = assets.length - toCreate.length;
+  return {
+    ok: true,
+    message:
+      toCreate.length === 0
+        ? 'Those photographs are already in the gallery.'
+        : `Added ${toCreate.length} photograph${toCreate.length === 1 ? '' : 's'}` +
+          (skipped > 0 ? `. ${skipped} was already there.` : '.'),
+  };
+}
+
+export async function saveGalleryItemAction(
+  _prev: ActionState | undefined,
+  formData: FormData
+): Promise<ActionState> {
+  await requireSession();
+  await dbConnect();
+
+  const id = String(formData.get('id') ?? '');
+  if (!id) return { error: 'That gallery entry could not be found.' };
+
+  const categoryId = String(formData.get('category') ?? '');
+
+  await GalleryItem.updateOne(
+    { _id: id },
+    {
+      $set: {
+        title: sanitizeText(formData.get('title'), 160),
+        description: sanitizeText(formData.get('description'), 600),
+        category: /^[a-f0-9]{24}$/i.test(categoryId) ? categoryId : null,
+        takenAt: fromDateInputValue(String(formData.get('takenAt') ?? '')),
+      },
+    }
+  );
+
+  revalidatePath('/admin/journey');
+  revalidatePath('/journey');
+  return { ok: true, message: 'Saved.' };
+}
+
+export async function toggleGalleryStatusAction(formData: FormData): Promise<void> {
+  await requireSession();
+  await dbConnect();
+
+  const id = String(formData.get('id') ?? '');
+  const item = await GalleryItem.findById(id).select('status');
+  if (!item) return;
+
+  item.status = item.status === 'published' ? 'draft' : 'published';
+  await item.save();
+
+  revalidatePath('/admin/journey');
+  revalidatePath('/journey');
+}
+
+/** Moves one entry up or down; the gallery is ordered by hand. */
+export async function moveGalleryItemAction(formData: FormData): Promise<void> {
+  await requireSession();
+  await dbConnect();
+
+  const id = String(formData.get('id') ?? '');
+  const direction = String(formData.get('direction') ?? '') === 'up' ? 'up' : 'down';
+
+  const items = await GalleryItem.find().sort({ order: 1, createdAt: -1 }).select('_id order');
+  const index = items.findIndex((item: any) => String(item._id) === id);
+  if (index === -1) return;
+
+  const swapWith = direction === 'up' ? index - 1 : index + 1;
+  if (swapWith < 0 || swapWith >= items.length) return;
+
+  // Orders can collide or be missing on older rows, so renumber the whole
+  // list from its current sequence and then swap the two neighbours.
+  const ordered = items.map((item: any) => String(item._id));
+  [ordered[index], ordered[swapWith]] = [ordered[swapWith], ordered[index]];
+
+  await Promise.all(
+    ordered.map((itemId, position) =>
+      GalleryItem.updateOne({ _id: itemId }, { $set: { order: position + 1 } })
+    )
+  );
+
+  revalidatePath('/admin/journey');
+  revalidatePath('/journey');
+}
+
+/** Removes the entry from the gallery. The asset itself stays in the library. */
+/**
+ * Takes a photograph out of the gallery without deleting it. Because the
+ * library decides what belongs in the gallery, the asset is also filed back
+ * under the general purpose — otherwise the next sync would simply add it
+ * again.
+ */
+export async function deleteGalleryItemAction(formData: FormData): Promise<void> {
+  await requireSession();
+  await dbConnect();
+
+  const id = String(formData.get('id') ?? '');
+  if (!id) return;
+
+  const item = await GalleryItem.findById(id).select('media').lean();
+  if ((item as any)?.media) {
+    await Media.updateOne({ _id: (item as any).media }, { $set: { purpose: 'general' } });
+  }
+
+  await GalleryItem.deleteOne({ _id: id });
+
+  revalidatePath('/admin/journey');
+  revalidatePath('/admin/media');
+  revalidatePath('/journey');
 }
 
 /* ================================================================

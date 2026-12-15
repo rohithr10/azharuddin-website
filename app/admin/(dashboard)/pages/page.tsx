@@ -8,7 +8,7 @@ const PAGES = [
   { key: 'about-me', name: 'About Me', path: '/about-me', note: 'Your personal story and values.' },
   { key: 'my-views', name: 'My Views', path: '/my-views', note: 'Your perspectives and convictions.' },
   { key: 'journal', name: 'Journal', path: '/journal', note: 'The heading above the article list.' },
-  { key: 'media', name: 'Media', path: '/media', note: 'Features, talks and appearances.' },
+  { key: 'journey', name: 'Gallery', path: '/journey', note: 'The photo gallery page header and introduction.' },
   { key: 'contact', name: 'Contact', path: '/contact', note: 'How people can reach you.' },
 ];
 

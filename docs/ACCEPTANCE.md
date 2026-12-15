@@ -12,10 +12,11 @@ checked before handover.
 | My Views | Introduction and viewpoint cards |
 | Journal | Every article, filterable by category |
 | Article page | Title band, full-width photograph, article, share links, previous/next |
-| Media | Features, talks and appearances |
+| Gallery | Photograph gallery, filterable by collection and searchable, each photograph opening full screen over a frosted backdrop |
 | Contact | Contact form, writing to the Content Manager |
 
-Navigation is exactly: About Me · My Views · Journal · Media · Contact.
+Navigation is exactly: About Me · My Views · Journal · Gallery · Contact.
+(The Gallery page's address is `/journey`; `/media` and `/gallery` both redirect to it, so no link breaks.)
 
 Also included: search across the journal, page titles and descriptions for search engines,
 Open Graph tags for link previews, a sitemap and a robots file.
@@ -24,7 +25,10 @@ Open Graph tags for link previews, a sitemap and a robots file.
 
 - Journal articles — unlimited, published or draft, with an editable date per article
 - Categories — add, rename, remove
-- Media library — bulk upload with cropping
+- Media library — bulk upload with cropping, search, filtering, titles and descriptions, and
+  reuse of any image anywhere through **Choose from Media Library**
+- Gallery — every photograph uploaded as a "Gallery photograph" appears on the page by itself;
+  caption them, group them into collections, reorder them, hide or show them
 - Status — the homepage banner image and the wording over it
 - Featured story — pick one, or follow the newest published article
 - Website pages — every page except the homepage, each stored in and read from the database
@@ -46,6 +50,13 @@ by an odd-shaped photograph.
 | Crop window | 24 checks — locked shapes, zoom, rotate, skip, re-crop, batches, phone use |
 | Layout | Homepage and journal at 390, 768, 1024 and 1440 px — no sideways scrolling |
 | Images on screen | Every frame matches the shape of the stored photograph, so nothing is cut off |
+| Media library | Search, purpose filter, grid and list views, title and description saved, address copied |
+| Reuse | **Choose from Media Library** on the banner, About, footer, article, page header, page sections and the gallery; the chosen image is pointed at, not copied |
+| Protection | An image used by a page, an article or the gallery cannot be deleted — in the screen and on the server |
+| Duplicates | Uploading the same photograph twice reuses the first one instead of storing it again |
+| Gallery (CMS) | Uploading a Gallery photograph puts it on the page with no further step; caption, collection, reorder, hide, show, remove |
+| Gallery page | Collection filter, search, 18 per page with paging, full-screen view over a frosted backdrop with keyboard arrows and Escape |
+| Old addresses | `/media` and `/gallery` redirect permanently to `/journey`; the sitemap lists `/journey` |
 
 Testing was done in Chrome on macOS, at the four widths above, against a local copy of the
 database. It was manual: there is no automated test suite.
@@ -58,6 +69,8 @@ These were not part of the work. Each can be added later.
   Manager and need checking there
 - Website analytics
 - A favicon (the small icon in the browser tab)
+- Amazon S3 image storage — the code is written and switched off; switching it on needs an AWS
+  bucket to be created and reviewed first, see [S3-SETUP.md](S3-SETUP.md)
 - Multiple sign-ins or roles — there is one Content Manager account
 - Automated tests
 - Backups, which depend on the MongoDB Atlas plan chosen — see

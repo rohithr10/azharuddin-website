@@ -62,7 +62,14 @@ until its articles are moved or removed.
 or let it always show the newest one.
 
 **Website Pages** — the wording, header image and sections of About Me,
-My Views, Journal, Media and Contact.
+My Views, Journal, Gallery and Contact.
+
+**Gallery** — the photographs shown on the Gallery page. The Media Library is
+the source: anything uploaded as a *Gallery photograph* appears on the page by
+itself. This screen is where each one is given a title, description, collection
+and date, reordered, hidden or shown. Images uploaded for something else can
+still be added here by hand, and removing one simply files it back under
+general images — it is never deleted.
 
 **Status** — the homepage banner image and the status wording shown over it
 (the line above the name, the name itself, the status sentence and the button).
@@ -75,8 +82,12 @@ Instagram and email.
 **Article dates** — each article carries its own date, editable on the article
 form. It drives the date badge on the cards, the article page and the ordering.
 
-**Media Library** — every uploaded image, with its dimensions and file size.
-Images still in use are labelled and protected from deletion.
+**Media Library** — every uploaded image, with its dimensions, file size and
+where it is used. Search by file name, title or description, filter by what an
+image is for, switch between grid and list, edit the title and description,
+copy the address, and delete. Images still in use are labelled and protected
+from deletion. Every image field in the CMS has a **Choose from Media Library**
+button, so one upload can be reused anywhere without being uploaded again.
 
 **Messages** — everything sent through the contact form.
 
@@ -107,6 +118,7 @@ shifts because of an odd photograph.
 | Journal article | 1200 × 675 px | 16:9 |
 | About section | 800 × 600 px | 4:3 |
 | Footer background | 1920 × 300 px | ~6.4:1 |
+| Gallery photograph | max 1600 px wide | kept as-is |
 | Media library | max 1600 px wide | kept as-is |
 
 **File size:** any photo up to 30 MB can be uploaded straight from a phone or
@@ -120,7 +132,16 @@ in; always stored as WebP.
 Uploaded images are held in MongoDB and served from `/api/media/<id>.webp` with
 immutable caching. That means uploads work on hosts with a read-only filesystem
 (Vercel included) with no object store to set up, and images travel with the
-database in a backup.
+database in a backup. Each upload also gets a 480 px thumbnail, served from the
+same address with `?size=thumb`, which is what the CMS grids and the gallery
+cards load.
+
+Storing the bytes in **Amazon S3** instead is supported and switched off by
+default: set `AWS_S3_BUCKET_NAME` and `AWS_REGION` and new uploads go to the
+bucket, with `/api/media/<id>.webp` still the address of every image, so
+nothing that references an image has to change. See
+[docs/S3-SETUP.md](docs/S3-SETUP.md) for the bucket policy, IAM policy and
+migration steps — nothing in AWS is created by this repository.
 
 Until real photography is uploaded, the site falls back to the neutral images
 in `public/placeholders/`. Every one of them is replaceable from the CMS.
@@ -174,9 +195,13 @@ Category  name, slug, description
 Article   title, slug, category → Category, excerpt, content, image, imageAlt,
           status (draft|published), publishedAt, seoTitle, seoDescription,
           readingMinutes, timestamps
-Page      key (about-me | my-views | journal | media | contact), title, eyebrow,
-          intro, body, image, sections[{heading, body, image, link, meta}], seo
-Media     url, filename, dimensions, size, alt, purpose
+Page      key (about-me | my-views | journal | journey | contact), title,
+          eyebrow, intro, body, image,
+          sections[{heading, body, image, link, meta}], seo
+Media     url, filename, dimensions, size, alt, title, purpose, checksum,
+          storage (db|s3), bucket, objectKey, thumbnailKey, uploadedBy, status
+Gallery   title, description, media → Media, category → Category, order,
+Item      status (draft|published), takenAt
 Settings  one document: site, hero, philosophy, about, footer, social,
           featuredArticle → Article
 Message   name, email, subject, message, read

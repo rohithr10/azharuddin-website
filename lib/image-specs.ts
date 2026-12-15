@@ -3,7 +3,14 @@
  * next to each upload field, and the server uses maxWidth/maxBytes to
  * normalise what is stored on disk.
  */
-export type ImagePurpose = 'hero' | 'featured' | 'article' | 'about' | 'footer' | 'general';
+export type ImagePurpose =
+  | 'hero'
+  | 'featured'
+  | 'article'
+  | 'about'
+  | 'footer'
+  | 'gallery'
+  | 'general';
 
 export type ImageSpec = {
   label: string;
@@ -76,6 +83,15 @@ export const IMAGE_SPECS: Record<ImagePurpose, ImageSpec> = {
     fixed: true,
     note: 'A dark, low-contrast image keeps the footer text readable.',
   },
+  gallery: {
+    label: 'Gallery photograph',
+    width: 1600,
+    height: 1200,
+    ratio: 'any',
+    maxBytes: MAX_UPLOAD_BYTES,
+    fixed: false,
+    note: 'Shown on the Gallery page. The original proportions are kept, so portrait and landscape photographs both work.',
+  },
   general: {
     label: 'Image',
     width: 1600,
@@ -85,6 +101,24 @@ export const IMAGE_SPECS: Record<ImagePurpose, ImageSpec> = {
     fixed: false,
     note: 'General purpose image for the media library. Proportions are kept as they are.',
   },
+};
+
+/** Width of the generated thumbnail used by the library grid and the gallery. */
+export const THUMBNAIL_WIDTH = 480;
+
+/**
+ * Folder each purpose is filed under in object storage. Storage layout is kept
+ * independent of where an asset is used, so the same asset can be reused
+ * anywhere without being copied.
+ */
+export const STORAGE_FOLDERS: Record<ImagePurpose, string> = {
+  hero: 'banners',
+  featured: 'thumbnails',
+  article: 'thumbnails',
+  about: 'pages',
+  footer: 'banners',
+  gallery: 'gallery',
+  general: 'general',
 };
 
 export const ACCEPTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

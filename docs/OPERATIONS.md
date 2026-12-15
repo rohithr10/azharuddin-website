@@ -86,11 +86,36 @@ The path a photo takes:
    under 4 MB — Vercel rejects request bodies above about 4.5 MB.
 2. `lib/upload.ts` resizes with sharp (`cover`, attention-based crop for fixed sizes), sharpens
    lightly, then encodes WebP, stepping the quality down until the result is under 2 MB.
-3. The bytes are stored in the `media` collection and served from `/api/media/<id>.webp` with a
+3. A 480 px thumbnail is generated alongside it, served from the same address with
+   `?size=thumb`, and used by the CMS grids and the gallery cards.
+4. A sha256 checksum is stored with the record. Uploading the same image twice for the same
+   purpose reuses the existing asset instead of storing it again.
+5. The bytes are stored in the `media` collection and served from `/api/media/<id>.webp` with a
    one-year immutable cache header.
 
 Storing images in the database rather than on disk is deliberate: Vercel's filesystem is
 read-only at runtime, so uploaded files would not survive a deployment.
+
+**Amazon S3 is supported and dormant.** Setting `AWS_S3_BUCKET_NAME` and `AWS_REGION` switches
+new uploads to the bucket; everything else stays the same, because `/api/media/<id>.webp`
+remains the address of every image and the app streams the object itself from a private bucket.
+`lib/storage.ts` holds the whole integration, `npm run migrate:media` moves existing images,
+and `docs/S3-SETUP.md` has the bucket policy, the IAM policy and the review checklist. Nothing
+in AWS is created by this repository. `/api/health` reports which storage is live.
+
+**The Gallery is library-driven.** `Media.purpose === 'gallery'` decides what belongs on the
+Gallery page; a `GalleryItem` is only an overlay holding caption, collection, order and
+visibility. `saveUpload()` creates the overlay as soon as a gallery photograph is uploaded,
+and `syncGalleryFromLibrary()` (run when the CMS gallery screen loads) creates any that are
+missing. Removing a photograph from the gallery files the asset back under `general`, which is
+what stops the next sync re-adding it. The public page is `/journey`; `/media` and `/gallery`
+redirect to it.
+
+**Reuse.** `GET /api/admin/media` (admin session required) backs the Media Picker, which is
+mounted by `components/admin/ImageField.tsx` and so appears on every image field in the CMS.
+Reuse stores the same `/api/media/<id>.webp` URL in a second place — images are never copied.
+`getMediaUsage()` scans articles, settings, pages and gallery entries, and
+`deleteMediaAction` refuses to delete anything it finds there.
 
 ## Security
 

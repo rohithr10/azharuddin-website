@@ -11,13 +11,14 @@ This guide walks through each screen in the order you are most likely to need it
 4. [Photos and the crop window](#4-photos-and-the-crop-window)
 5. [Image sizes at a glance](#5-image-sizes-at-a-glance)
 6. [Categories](#6-categories)
-7. [Media library](#7-media-library)
-8. [The homepage banner and status wording](#8-the-homepage-banner-and-status-wording)
-9. [Choosing the featured story](#9-choosing-the-featured-story)
-10. [Editing the other pages](#10-editing-the-other-pages)
-11. [Settings, social links and your password](#11-settings-social-links-and-your-password)
-12. [Messages from the contact form](#12-messages-from-the-contact-form)
-13. [If something looks wrong](#13-if-something-looks-wrong)
+7. [Media library — and reusing a photo](#7-media-library--and-reusing-a-photo)
+8. [The Gallery](#8-the-gallery)
+9. [The homepage banner and status wording](#9-the-homepage-banner-and-status-wording)
+10. [Choosing the featured story](#10-choosing-the-featured-story)
+11. [Editing the other pages](#11-editing-the-other-pages)
+12. [Settings, social links and your password](#12-settings-social-links-and-your-password)
+13. [Messages from the contact form](#13-messages-from-the-contact-form)
+14. [If something looks wrong](#14-if-something-looks-wrong)
 
 ---
 
@@ -91,7 +92,11 @@ keeping the writing.
 
 ## 4. Photos and the crop window
 
-Whenever you choose a photo, a crop window opens so you decide what is shown.
+Every image field offers two buttons: **Choose from Media Library**, to reuse a photograph you
+have already uploaded (see [section 7](#7-media-library--and-reusing-a-photo)), and
+**Upload image**, for a new one.
+
+Whenever you upload a new photo, a crop window opens so you decide what is shown.
 
 ![The crop window](images/05-image-cropper.png)
 
@@ -136,6 +141,7 @@ each photo ends up as, which helps when choosing which picture to use.
 | Featured story | 1200 × 675 px | 16:9 |
 | About section on the homepage | 800 × 600 px | 4:3 |
 | Footer background | 1920 × 300 px | thin strip |
+| Gallery photograph | up to 1600 px wide | kept as it is |
 | Media library | up to 1600 px wide | your choice |
 
 **Tip for the homepage banner:** keep the person or subject slightly right of centre, because
@@ -155,24 +161,94 @@ many articles use each category. Changing a category name updates it everywhere 
 
 ---
 
-## 7. Media library
+## 7. Media library — and reusing a photo
 
-A shared store of images you can reuse. Most of the time you will add photos straight from the
-article or page you are working on, so this screen is for bulk uploads and tidying up.
+Every photograph you have ever uploaded lives here, and **any of them can be used again
+anywhere on the site without uploading it a second time**.
 
 ![Media library](images/07-media-library.png)
 
-Choose what the images are for first — that sets the shape of the crop frame — then select one
-or several files. If you pick several, you crop them one after another, and the window shows
-"1 of 3" so you know where you are.
+**Uploading.** Choose what the images are for first — that sets the shape of the crop frame —
+then select one or several files. If you pick several, you crop them one after another, and the
+window shows "1 of 3" so you know where you are.
+
+**Finding things.** Search by file name, title or description, or narrow the list with the
+dropdown — "Header banner", "Journal / article image", "Gallery photograph" and so on.
+The **Grid / List** buttons switch how the list is shown.
+
+**Looking after an image.** Click any picture to open its details on the right:
+
+- its size in pixels and in kilobytes, what it was uploaded for, and when
+- **where it is being used** — an image used on a page, an article or in the Gallery is
+  labelled, and its **Delete** button is switched off until you free it up. This is deliberate:
+  it stops a photograph vanishing from a live page by accident.
+- **Title** and **Description** — the description is what screen readers announce and what
+  search engines read, so it is worth filling in for anything important
+- **Copy address**, if you ever need the direct link to the image
+
+**Reusing a photo.** Every image field in the Content Manager — the banner, the About photo,
+the footer, an article's picture, a page section, the Gallery — has a
+**Choose from Media Library** button next to **Upload image**.
+
+![Choosing an image from the library](images/08-media-picker.png)
+
+Click it, pick a picture, then **Use this image**. Nothing is copied or uploaded again; the
+same photograph is simply pointed at from one more place. There is also an **Upload new**
+button inside that window, so you never have to leave the screen you are working on — and
+whatever you upload there is immediately available everywhere else.
 
 ---
 
-## 8. The homepage banner and status wording
+## 8. The Gallery
+
+The **Gallery** page is your photo gallery. Visitors see the photographs in a flowing grid,
+can filter them by collection, search them, and click any one to open it full screen — the
+page stays faintly visible, blurred, behind the photograph.
+
+**Putting a photograph on the page is one step.** Upload it in the Media Library and choose
+**Gallery photograph** as what it is for. That is all — it is on the Gallery page straight
+away. You never have to add it a second time.
+
+![The Gallery screen](images/09-gallery.png)
+
+The **Gallery** screen is where you arrange what is already there.
+
+**Adding a picture that was uploaded for something else.** Click **Choose from Media Library**
+at the top, click as many pictures as you like — each one you click is ticked — then
+**Use 4 images** (the number changes with your selection). They move to the bottom of the
+gallery and are re-filed as gallery photographs. To upload something brand new without leaving
+the screen, use **Upload new** inside the same window.
+
+**For each photograph you can set:**
+
+- **Title** — shown under the picture when the visitor hovers over it, and above the
+  description when it opens full screen. Leave it empty for a picture that needs no caption.
+- **Description** — a sentence of context, shown in the full-screen view.
+- **Collection** — the group it belongs to. Collections are the same list as your journal
+  categories, and only the ones actually used appear as filter buttons on the page.
+- **Date taken** — optional, for your own record.
+
+Click **Save** on a photograph after editing it.
+
+**Order.** The arrows **↑** and **↓** move a photograph up or down. The order here is exactly
+the order visitors see.
+
+**Shown or hidden.** A new photograph starts as **shown**. **Hide** takes it off the website
+while keeping it on this screen, which is useful while you are still deciding.
+
+**Remove** takes the photograph out of the gallery altogether. The picture itself stays in your
+Media Library — filed as a general image — so you can add it back, or use it somewhere else, at
+any time. Nothing is deleted.
+
+Eighteen photographs are shown per page; after that, visitors get a **Next** link.
+
+---
+
+## 9. The homepage banner and status wording
 
 **Status** controls the large photograph at the very top of the homepage and the words over it.
 
-![The status screen](images/08-status.png)
+![The status screen](images/10-status.png)
 
 - **Banner image** — the big photograph.
 - **Line above the name** — the small gold line, for example "HUMANITARIAN. NATURE LOVER."
@@ -185,26 +261,28 @@ Click **Save status**, then **View homepage** to see it live.
 
 ---
 
-## 9. Choosing the featured story
+## 10. Choosing the featured story
 
 The featured story is the large article shown part-way down the homepage.
 
-![Featured story](images/09-featured-story.png)
+![Featured story](images/11-featured-story.png)
 
 Either pick a specific article, or choose **Use the newest published article** so the homepage
 keeps itself up to date every time you publish. Click **Save featured story**.
 
 ---
 
-## 10. Editing the other pages
+## 11. Editing the other pages
 
-**Website Pages** lists About Me, My Views, Media, Contact and the Journal introduction.
+**Website Pages** lists About Me, My Views, Gallery, Contact and the Journal introduction.
+The Gallery page's own photographs are managed on the **Gallery** screen, not here — this is
+only its heading and introduction.
 
-![Website pages](images/10-pages-list.png)
+![Website pages](images/12-pages-list.png)
 
 Open any one to edit it.
 
-![Editing a page](images/11-page-editor.png)
+![Editing a page](images/13-page-editor.png)
 
 Each page has:
 
@@ -219,9 +297,9 @@ Click **Save page** when you are done. The homepage is not in this list — it i
 
 ---
 
-## 11. Settings, social links and your password
+## 12. Settings, social links and your password
 
-![Settings](images/12-settings.png)
+![Settings](images/14-settings.png)
 
 This screen holds everything that appears across the whole site:
 
@@ -236,18 +314,18 @@ This screen holds everything that appears across the whole site:
 
 ---
 
-## 12. Messages from the contact form
+## 13. Messages from the contact form
 
 Everything sent through the contact form on your website is collected here.
 
-![Messages](images/13-messages.png)
+![Messages](images/15-messages.png)
 
 **Please note:** the website does not send you an email when somebody writes. Make a habit of
 checking this screen — once a week is usually enough — so nothing waits too long.
 
 ---
 
-## 13. If something looks wrong
+## 14. If something looks wrong
 
 **I saved a change but the website looks the same.**
 Refresh the page in your browser. Photographs in particular are remembered by your browser for

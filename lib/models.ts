@@ -34,20 +34,55 @@ const MediaSchema = new Schema(
     filename: { type: String, required: true },
     originalName: { type: String, default: '' },
     /**
-     * The image bytes live in the database rather than on disk, so uploads work
-     * on hosts with a read-only filesystem (Vercel and other serverless
-     * platforms) without needing a separate object store.
+     * Where the bytes actually live. 'db' keeps them in this document, which
+     * works on hosts with a read-only filesystem without any extra service;
+     * 's3' keeps them in the configured bucket and leaves `data` empty. Both
+     * are served through the same /api/media/<id> URL, so an asset can move
+     * between them without changing any reference to it.
      */
+    storage: { type: String, enum: ['db', 's3'], default: 'db', index: true },
     data: { type: Buffer, select: false },
+    thumbnailData: { type: Buffer, select: false },
+    bucket: { type: String, default: '' },
+    objectKey: { type: String, default: '' },
+    thumbnailKey: { type: String, default: '' },
+
     mimeType: { type: String, default: 'image/webp' },
     width: { type: Number, default: 0 },
     height: { type: Number, default: 0 },
     size: { type: Number, default: 0 },
     alt: { type: String, default: '' },
-    purpose: { type: String, default: 'general' },
+    title: { type: String, default: '' },
+    purpose: { type: String, default: 'general', index: true },
+
+    /** sha256 of the stored bytes, so the same photo is not kept twice. */
+    checksum: { type: String, default: '', index: true },
+    uploadedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    status: { type: String, enum: ['active', 'archived'], default: 'active', index: true },
   },
   { timestamps: true }
 );
+
+MediaSchema.index({ originalName: 'text', alt: 'text', title: 'text' });
+
+/* ------------------------------------------------------------------ *
+ * GalleryItem — one photograph shown on the public Gallery page
+ * ------------------------------------------------------------------ */
+const GalleryItemSchema = new Schema(
+  {
+    title: { type: String, default: '', trim: true },
+    description: { type: String, default: '' },
+    /** The asset itself is referenced, never copied. */
+    media: { type: Schema.Types.ObjectId, ref: 'Media', required: true, index: true },
+    category: { type: Schema.Types.ObjectId, ref: 'Category', default: null, index: true },
+    order: { type: Number, default: 0, index: true },
+    status: { type: String, enum: ['draft', 'published'], default: 'published', index: true },
+    takenAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
+GalleryItemSchema.index({ status: 1, order: 1 });
 
 /* ------------------------------------------------------------------ *
  * Article — the Journal
@@ -176,6 +211,7 @@ export type UserDoc = InferSchemaType<typeof UserSchema>;
 export type CategoryDoc = InferSchemaType<typeof CategorySchema>;
 export type ArticleDoc = InferSchemaType<typeof ArticleSchema>;
 export type MediaDoc = InferSchemaType<typeof MediaSchema>;
+export type GalleryItemDoc = InferSchemaType<typeof GalleryItemSchema>;
 export type PageDoc = InferSchemaType<typeof PageSchema>;
 export type SettingsDoc = InferSchemaType<typeof SettingsSchema>;
 export type MessageDoc = InferSchemaType<typeof MessageSchema>;
@@ -184,6 +220,7 @@ export const User = models.User || model('User', UserSchema);
 export const Category = models.Category || model('Category', CategorySchema);
 export const Article = models.Article || model('Article', ArticleSchema);
 export const Media = models.Media || model('Media', MediaSchema);
+export const GalleryItem = models.GalleryItem || model('GalleryItem', GalleryItemSchema);
 export const Page = models.Page || model('Page', PageSchema);
 export const Settings = models.Settings || model('Settings', SettingsSchema);
 export const Message = models.Message || model('Message', MessageSchema);

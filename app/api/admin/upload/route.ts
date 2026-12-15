@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No image was received.' }, { status: 400 });
     }
 
-    const saved = await saveUpload(file, purpose, alt);
+    const saved = await saveUpload(file, purpose, alt, session.userId);
     return NextResponse.json(saved);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'The upload failed.';

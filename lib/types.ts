@@ -74,14 +74,50 @@ export type PageView = {
 export type MediaView = {
   id: string;
   url: string;
+  /** Smaller copy for grids and galleries. */
+  thumbnailUrl: string;
   filename: string;
   originalName: string;
+  title: string;
   alt: string;
   purpose: string;
   width: number;
   height: number;
   size: number;
+  storage: 'db' | 's3';
+  status: 'active' | 'archived';
   createdAt: string;
+};
+
+export type MediaListResult = {
+  items: MediaView[];
+  total: number;
+  page: number;
+  pages: number;
+};
+
+export type GalleryItemView = {
+  id: string;
+  title: string;
+  description: string;
+  /** The asset this entry points at — the library record, not a copy. */
+  mediaId: string;
+  image: string;
+  thumbnailUrl: string;
+  alt: string;
+  width: number;
+  height: number;
+  order: number;
+  status: 'draft' | 'published';
+  takenAt: string | null;
+  category: CategoryView | null;
+};
+
+export type GalleryListResult = {
+  items: GalleryItemView[];
+  total: number;
+  page: number;
+  pages: number;
 };
 
 export type ActionState = {

@@ -8,6 +8,7 @@
 | [What was delivered](ACCEPTANCE.md) | Both | Scope, what was tested, what was deliberately left out |
 | [Support and running costs](SUPPORT.md) | Both | What is covered after launch, response times, what the site costs to run |
 | [Operations](OPERATIONS.md) | The developer | Local setup, environment variables, deploying, images, security, known gaps |
+| [S3 setup](S3-SETUP.md) | The developer and the AWS account owner | Optional Amazon S3 storage: bucket policy, IAM permissions, CORS, migration — **for review; nothing in AWS has been created** |
 
 Screenshots used by the Everyday Guide are in [images/](images).
 
