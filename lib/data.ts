@@ -262,8 +262,13 @@ export async function getMediaLibrary(
 
 /**
  * The Journey page is a direct view of the media library: every active image
- * is a photograph on it, newest first. There is nothing to curate — uploading
- * a picture in the CMS puts it on the page, and deleting it there takes it off.
+ * that is not already doing a job elsewhere on the site is a photograph on it,
+ * newest first. There is nothing to curate — uploading a picture in the CMS
+ * puts it on the page, and deleting it there takes it off.
+ *
+ * A picture placed as a banner, an article illustration or a page section is
+ * marked "In use" in the library, and is left off the gallery so the page does
+ * not repeat artwork the visitor has already met elsewhere.
  *
  * Images stored before uploads moved into the database kept a /uploads/... URL
  * pointing at a file that no longer exists on the host, so only records served
@@ -278,9 +283,14 @@ export async function getJourneyPhotos(
   const limit = Math.min(60, Math.max(1, options.limit ?? 18));
   const search = (options.search ?? '').trim();
 
+  // Keyed by URL, exactly as the library's "In use" badge reads it.
+  const usedUrls = Object.keys(await getMediaUsage());
+
   const filter: Record<string, unknown> = {
     status: { $ne: 'archived' },
-    url: { $regex: '^/api/media/' },
+    url: usedUrls.length
+      ? { $regex: '^/api/media/', $nin: usedUrls }
+      : { $regex: '^/api/media/' },
     // A record whose bytes are gone — an old import, or a restore that lost
     // them — would render as a broken frame and skew the count.
     $and: [{ $or: [{ storage: 's3' }, { data: { $exists: true } }] }],

@@ -207,9 +207,21 @@ whatever you upload there is immediately available everywhere else.
 ## 8. The Journey page
 
 The **Journey** page is your photo gallery, and it is a direct view of your Media Library:
-**every photograph in the library is on that page**, newest first. There is no second list to
-keep in step — upload a picture and it is published; delete it in the library and it is gone
-from the page.
+**every photograph that is not already used somewhere else on the site is on that page**,
+newest first. There is no second list to keep in step — upload a picture and it is published;
+delete it in the library and it is gone from the page.
+
+**Photographs already in use are left out.** If an image is the homepage banner, the About
+picture, the footer background, an article's illustration or part of a page, the library marks
+it **In use** — and it does *not* appear on the Journey page, so the gallery never repeats
+artwork a visitor has already seen. Put another way: the Journey page shows your unused
+photographs.
+
+If you want the same picture in both places, upload it a second time for the gallery instead of
+using **Choose from Media Library** — picking the existing one points both at the same image,
+which the gallery then treats as in use. Uploading it again stores a separate copy (the library
+keeps the two apart because they were uploaded for different purposes), and that copy stays on
+the Journey page.
 
 ![The Journey page](images/09-journey-page.png)
 
@@ -228,9 +240,10 @@ between photographs, and **Escape**, the ✕, or a click outside closes it.
 **The heading and introduction** above the photographs are edited under **Website Pages →
 Journey** — see [section 11](#11-editing-the-other-pages).
 
-**Taking a photograph off the page** means deleting it in the Media Library. If it is also used
-on a page or an article, the library will not let you delete it until you have replaced it
-there — so a picture can never disappear from a live page by accident.
+**Taking a photograph off the page** means either deleting it in the Media Library, or using it
+somewhere on the site — once it is **In use**, it leaves the gallery. An image in use cannot be
+deleted until you have replaced it where it is used, so a picture can never disappear from a
+live page by accident.
 
 ---
 

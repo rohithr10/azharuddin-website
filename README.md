@@ -80,6 +80,10 @@ Instagram and email.
 **Article dates** — each article carries its own date, editable on the article
 form. It drives the date badge on the cards, the article page and the ordering.
 
+**Journey** — the public photo gallery: every image in the library that is not
+used elsewhere on the site, newest first, searchable, with a full-screen view
+over a frosted backdrop. Captions come from each image's title.
+
 **Media Library** — every uploaded image, with its dimensions, file size and
 where it is used. Search by file name, title or description, filter by what an
 image is for, switch between grid and list, edit the title and description,

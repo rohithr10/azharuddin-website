@@ -12,7 +12,7 @@ stored in the website's code.
 | `articles` | Every journal article, published and draft |
 | `pages` | About Me, My Views, Journey, Contact, Journal |
 | `settings` | Site name, homepage wording, social links, footer |
-| `categories` | The journal filters and the gallery collections |
+| `categories` | The journal filters |
 | `media` | **The image files themselves**, as data |
 | `galleryitems` | Left over from an earlier design and no longer read by the site — safe to drop |
 | `messages` | Contact form enquiries |

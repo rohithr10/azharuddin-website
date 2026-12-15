@@ -103,14 +103,19 @@ remains the address of every image and the app streams the object itself from a 
 and `docs/S3-SETUP.md` has the bucket policy, the IAM policy and the review checklist. Nothing
 in AWS is created by this repository. `/api/health` reports which storage is live.
 
-**The Journey page is the media library.** `getJourneyPhotos()` reads the `media` collection
-directly — newest first, 18 a page — so there is no gallery model, no sync and nothing to keep
-in step. A record is included when it is active and its URL is served by `/api/media`, and when
-its bytes still exist (`storage: 's3'` or a `data` field); legacy `/uploads/...` rows and
-records that lost their bytes are skipped rather than rendered as broken frames, and the grid
-drops any tile whose image still fails to load. The caption is `Media.title`. Deleting an image
-in the library is what takes it off the page, so the Journey page is deliberately *not* counted
-as usage in `getMediaUsage()`. The page is `/journey`; `/media` and `/gallery` redirect to it.
+**The Journey page is the unused part of the media library.** `getJourneyPhotos()` reads the
+`media` collection directly — newest first, 18 a page — so there is no gallery model, no sync
+and nothing to keep in step. A record is included when it is active, its URL is served by
+`/api/media`, its bytes still exist (`storage: 's3'` or a `data` field), and its URL is **not**
+among the keys of `getMediaUsage()` — the same set that draws the library's "In use" badge, so
+a banner, an article picture or a page section never also appears in the gallery. The exclusion
+is part of the query (`url: { $nin: usedUrls }`), so the count and the paging agree with the
+tiles. Legacy `/uploads/...` rows and records that lost their bytes are skipped rather than
+rendered as broken frames, and the grid drops any tile whose image still fails to load. The
+caption is `Media.title`. Deleting an image in the library — or placing it somewhere — is what
+takes it off the page, so the Journey page is deliberately *not* itself counted as usage in
+`getMediaUsage()`; the page is `force-dynamic`, so a change of usage shows at once without a
+revalidation call. The page is `/journey`; `/media` and `/gallery` redirect to it.
 An earlier design stored a `galleryitems` collection; `npm run migrate:page-key` copies any
 captions out of it, after which it can be dropped.
 
