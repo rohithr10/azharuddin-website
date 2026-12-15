@@ -50,7 +50,7 @@ export default function Hero({ settings }: { settings: SettingsView }) {
       </div>
 
       {(linkedin || instagram || email) && (
-        <div className={styles.social}>
+        <nav className={styles.social} aria-label="Social links">
           {linkedin && (
             <a
               href={linkedin}
@@ -78,7 +78,7 @@ export default function Hero({ settings }: { settings: SettingsView }) {
               <MailIcon size={16} />
             </a>
           )}
-        </div>
+        </nav>
       )}
     </section>
   );

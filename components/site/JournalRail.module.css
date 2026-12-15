@@ -86,6 +86,20 @@
   color: var(--text-muted);
 }
 
+/* Below the full container width there is no room beside the rail,
+   so the arrows sit just inside it instead of hanging off the page. */
+@media (max-width: 1340px) {
+  .arrowPrev {
+    left: 0.4rem;
+    transform: translateY(-50%);
+  }
+
+  .arrowNext {
+    right: 0.4rem;
+    transform: translateY(-50%);
+  }
+}
+
 @media (max-width: 1024px) {
   .scroller {
     --rail-visible: 2;

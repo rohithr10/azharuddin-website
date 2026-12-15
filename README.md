@@ -3,6 +3,12 @@
 A production-ready personal-brand website with a database-backed journal and a
 content manager, built so the site owner can run it without touching code.
 
+**Documentation:** [`docs/`](docs) holds the client handover pack — an
+[everyday guide](docs/USER-GUIDE.md) for the site owner, plus
+[handover](docs/HANDOVER.md), [backup and recovery](docs/BACKUP-AND-RECOVERY.md),
+[what was delivered](docs/ACCEPTANCE.md), [support](docs/SUPPORT.md) and
+[operations](docs/OPERATIONS.md) notes.
+
 ---
 
 ## Quick start

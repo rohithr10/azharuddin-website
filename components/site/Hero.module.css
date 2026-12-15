@@ -119,7 +119,8 @@
   white-space: nowrap;
 }
 
-/* Social rail on the right edge */
+/* Social rail: a column against the right edge on desktop,
+   a row beneath the headline on tablets and phones. */
 .social {
   position: absolute;
   right: 0;
@@ -133,21 +134,26 @@
 .socialLink {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  background: rgba(20, 21, 15, 0.55);
-  border: 1px solid rgba(243, 239, 230, 0.14);
+  width: 46px;
+  height: 46px;
+  background: rgba(20, 21, 15, 0.5);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  border: 1px solid rgba(243, 239, 230, 0.2);
   border-right: 0;
   color: var(--text-on-dark);
-  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease),
+    border-color 0.35s var(--ease);
 }
 
 .socialLink + .socialLink {
   border-top: 0;
 }
 
-.socialLink:hover {
+.socialLink:hover,
+.socialLink:focus-visible {
   background: var(--gold);
+  border-color: var(--gold);
   color: var(--ink);
 }
 
@@ -159,9 +165,11 @@
 
 @media (max-width: 900px) {
   .hero {
-    min-height: clamp(540px, 82vh, 720px);
+    min-height: clamp(560px, 86vh, 760px);
     align-items: center;
     text-align: left;
+    /* Room for the social row pinned near the lower edge. */
+    padding-bottom: calc(clamp(3rem, 9vh, 6.5rem) + 3.25rem);
   }
 
   .media img {
@@ -174,8 +182,25 @@
       linear-gradient(180deg, rgba(20, 21, 15, 0.1) 40%, rgba(20, 21, 15, 0.86) 100%);
   }
 
+  /* Aligned with the headline and the button, not floating at the edge. */
   .social {
-    display: none;
+    right: auto;
+    left: var(--gutter);
+    top: auto;
+    bottom: clamp(1.5rem, 5vh, 2.75rem);
+    transform: none;
+    flex-direction: row;
+    gap: 0.55rem;
+  }
+
+  .socialLink {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(243, 239, 230, 0.22);
+  }
+
+  .socialLink + .socialLink {
+    border-top: 1px solid rgba(243, 239, 230, 0.22);
   }
 
   .content {
