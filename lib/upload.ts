@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { dbConnect } from '@/lib/db';
-import { GalleryItem, Media } from '@/lib/models';
+import { Media } from '@/lib/models';
 import {
   ACCEPTED_MIME_TYPES,
   IMAGE_SPECS,
@@ -188,25 +188,6 @@ export async function saveUpload(
     await media.save();
   }
 
-  // A photograph filed under the gallery purpose belongs on the Gallery page
-  // the moment it is uploaded — wherever in the CMS it was uploaded from.
-  if (purpose === 'gallery') {
-    try {
-      const last = await GalleryItem.findOne().sort({ order: -1 }).select('order').lean();
-      await GalleryItem.create({
-        media: media._id,
-        title: '',
-        description: '',
-        status: 'published',
-        order: ((last as any)?.order ?? 0) + 1,
-      });
-    } catch (error) {
-      // The image itself is saved; the CMS gallery screen recreates a missing
-      // entry on its next load, so this must not fail the upload.
-      console.error('Could not add the upload to the gallery:', error);
-    }
-  }
-
   return {
     id: String(media._id),
     url: media.url,
@@ -238,7 +219,6 @@ export async function deleteUpload(url?: string | null): Promise<void> {
 
     await Media.deleteOne({ _id: record._id });
     // A gallery entry without its photograph would render as a broken card.
-    await GalleryItem.deleteMany({ media: record._id });
     return;
   }
 

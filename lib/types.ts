@@ -96,25 +96,22 @@ export type MediaListResult = {
   pages: number;
 };
 
-export type GalleryItemView = {
+export type JourneyPhoto = {
+  /** The media library record this photograph is — there is no copy of it. */
   id: string;
-  title: string;
-  description: string;
-  /** The asset this entry points at — the library record, not a copy. */
-  mediaId: string;
+  /** Full-size address, /api/media/<id>.webp */
   image: string;
+  /** Same address with ?size=thumb, used by the grid. */
   thumbnailUrl: string;
   alt: string;
+  /** Optional caption, edited in the media library. */
+  title: string;
   width: number;
   height: number;
-  order: number;
-  status: 'draft' | 'published';
-  takenAt: string | null;
-  category: CategoryView | null;
 };
 
-export type GalleryListResult = {
-  items: GalleryItemView[];
+export type JourneyPhotoList = {
+  photos: JourneyPhoto[];
   total: number;
   page: number;
   pages: number;

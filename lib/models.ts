@@ -66,25 +66,6 @@ const MediaSchema = new Schema(
 MediaSchema.index({ originalName: 'text', alt: 'text', title: 'text' });
 
 /* ------------------------------------------------------------------ *
- * GalleryItem — one photograph shown on the public Gallery page
- * ------------------------------------------------------------------ */
-const GalleryItemSchema = new Schema(
-  {
-    title: { type: String, default: '', trim: true },
-    description: { type: String, default: '' },
-    /** The asset itself is referenced, never copied. */
-    media: { type: Schema.Types.ObjectId, ref: 'Media', required: true, index: true },
-    category: { type: Schema.Types.ObjectId, ref: 'Category', default: null, index: true },
-    order: { type: Number, default: 0, index: true },
-    status: { type: String, enum: ['draft', 'published'], default: 'published', index: true },
-    takenAt: { type: Date, default: null },
-  },
-  { timestamps: true }
-);
-
-GalleryItemSchema.index({ status: 1, order: 1 });
-
-/* ------------------------------------------------------------------ *
  * Article — the Journal
  * ------------------------------------------------------------------ */
 const ArticleSchema = new Schema(
@@ -211,7 +192,6 @@ export type UserDoc = InferSchemaType<typeof UserSchema>;
 export type CategoryDoc = InferSchemaType<typeof CategorySchema>;
 export type ArticleDoc = InferSchemaType<typeof ArticleSchema>;
 export type MediaDoc = InferSchemaType<typeof MediaSchema>;
-export type GalleryItemDoc = InferSchemaType<typeof GalleryItemSchema>;
 export type PageDoc = InferSchemaType<typeof PageSchema>;
 export type SettingsDoc = InferSchemaType<typeof SettingsSchema>;
 export type MessageDoc = InferSchemaType<typeof MessageSchema>;
@@ -220,7 +200,6 @@ export const User = models.User || model('User', UserSchema);
 export const Category = models.Category || model('Category', CategorySchema);
 export const Article = models.Article || model('Article', ArticleSchema);
 export const Media = models.Media || model('Media', MediaSchema);
-export const GalleryItem = models.GalleryItem || model('GalleryItem', GalleryItemSchema);
 export const Page = models.Page || model('Page', PageSchema);
 export const Settings = models.Settings || model('Settings', SettingsSchema);
 export const Message = models.Message || model('Message', MessageSchema);

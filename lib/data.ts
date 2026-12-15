@@ -1,11 +1,10 @@
 import 'server-only';
 import { dbConnect } from '@/lib/db';
-import { Article, Category, GalleryItem, Media, Page, Settings } from '@/lib/models';
+import { Article, Category, Media, Page, Settings } from '@/lib/models';
 import type {
   ArticleView,
   CategoryView,
-  GalleryItemView,
-  GalleryListResult,
+  JourneyPhotoList,
   MediaListResult,
   MediaView,
   PageView,
@@ -122,32 +121,6 @@ export function serializeMedia(doc: any): MediaView {
     storage: doc.storage === 's3' ? 's3' : 'db',
     status: doc.status === 'archived' ? 'archived' : 'active',
     createdAt: toIso(doc.createdAt) ?? new Date().toISOString(),
-  };
-}
-
-export function serializeGalleryItem(doc: any): GalleryItemView {
-  const media = doc.media && typeof doc.media === 'object' ? doc.media : null;
-  const url = media?.url ?? '';
-
-  return {
-    id: String(doc._id),
-    title: doc.title ?? '',
-    description: doc.description ?? '',
-    mediaId: media ? String(media._id) : String(doc.media ?? ''),
-    image: url,
-    thumbnailUrl: url.startsWith('/api/media/') ? `${url}?size=thumb` : url,
-    // The entry's own title is the better caption; the asset's alt text is the
-    // fallback so a screen reader never meets an unlabelled photograph.
-    alt: media?.alt || doc.title || '',
-    width: media?.width ?? 0,
-    height: media?.height ?? 0,
-    order: doc.order ?? 0,
-    status: doc.status === 'draft' ? 'draft' : 'published',
-    takenAt: toIso(doc.takenAt),
-    category:
-      doc.category && typeof doc.category === 'object' && 'name' in doc.category
-        ? serializeCategory(doc.category)
-        : null,
   };
 }
 
@@ -284,118 +257,66 @@ export async function getMediaLibrary(
 }
 
 /* ---------------------------------------------------------------- *
- * Gallery
+ * Journey photographs
  * ---------------------------------------------------------------- */
 
 /**
- * The Media Library is the source of truth: every active image filed under the
- * 'gallery' purpose belongs on the Gallery page. A GalleryItem is only an
- * overlay on top of it, holding the caption, collection, order and whether the
- * photograph is shown — so uploading a gallery photograph is all it takes for
- * it to appear.
+ * The Journey page is a direct view of the media library: every active image
+ * is a photograph on it, newest first. There is nothing to curate — uploading
+ * a picture in the CMS puts it on the page, and deleting it there takes it off.
  *
- * This creates the missing overlays. It runs when the CMS gallery screen is
- * opened, which repairs anything that was uploaded before this behaviour
- * existed, or whose record was lost.
+ * Images stored before uploads moved into the database kept a /uploads/... URL
+ * pointing at a file that no longer exists on the host, so only records served
+ * by /api/media are included; anything else would render as a broken frame.
  */
-export async function syncGalleryFromLibrary(): Promise<number> {
-  await dbConnect();
-
-  const assets = await Media.find({ purpose: 'gallery', status: 'active' })
-    .select('_id createdAt')
-    .sort({ createdAt: 1 })
-    .lean();
-  if (assets.length === 0) return 0;
-
-  const existing = await GalleryItem.find({ media: { $in: assets.map((a: any) => a._id) } })
-    .select('media')
-    .lean();
-  const known = new Set(existing.map((item: any) => String(item.media)));
-  const missing = (assets as any[]).filter((asset) => !known.has(String(asset._id)));
-  if (missing.length === 0) return 0;
-
-  const last = await GalleryItem.findOne().sort({ order: -1 }).select('order').lean();
-  let order = ((last as any)?.order ?? 0) + 1;
-
-  await GalleryItem.insertMany(
-    missing.map((asset) => ({
-      media: asset._id,
-      title: '',
-      description: '',
-      status: 'published',
-      order: order++,
-    }))
-  );
-
-  return missing.length;
-}
-
-/** Published gallery entries for the public Gallery page. */
-export async function getGalleryItems(
-  options: { category?: string; search?: string; page?: number; limit?: number } = {}
-): Promise<GalleryListResult> {
+export async function getJourneyPhotos(
+  options: { search?: string; page?: number; limit?: number } = {}
+): Promise<JourneyPhotoList> {
   await dbConnect();
 
   const page = Math.max(1, options.page ?? 1);
   const limit = Math.min(60, Math.max(1, options.limit ?? 18));
   const search = (options.search ?? '').trim();
 
-  const filter: Record<string, unknown> = { status: 'published' };
-
-  if (options.category) {
-    const category = await Category.findOne({ slug: options.category }).select('_id').lean();
-    // An unknown category must return nothing rather than everything.
-    filter.category = (category as any)?._id ?? null;
-    if (!category) return { items: [], total: 0, page, pages: 1 };
-  }
+  const filter: Record<string, unknown> = {
+    status: { $ne: 'archived' },
+    url: { $regex: '^/api/media/' },
+    // A record whose bytes are gone — an old import, or a restore that lost
+    // them — would render as a broken frame and skew the count.
+    $and: [{ $or: [{ storage: 's3' }, { data: { $exists: true } }] }],
+  };
 
   if (search) {
     const safe = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(safe, 'i');
-    filter.$or = [{ title: pattern }, { description: pattern }];
+    filter.$or = [{ title: pattern }, { alt: pattern }, { originalName: pattern }];
   }
 
   const [docs, total] = await Promise.all([
-    GalleryItem.find(filter)
-      .sort({ order: 1, createdAt: -1 })
+    Media.find(filter)
+      .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .populate('media', 'url alt width height')
-      .populate('category', 'name slug')
+      .select('url alt title width height')
       .lean(),
-    GalleryItem.countDocuments(filter),
+    Media.countDocuments(filter),
   ]);
 
   return {
-    // An entry whose asset was removed would render as a broken card.
-    items: docs.map(serializeGalleryItem).filter((item) => item.image),
+    photos: (docs as any[]).map((doc) => ({
+      id: String(doc._id),
+      image: doc.url,
+      thumbnailUrl: `${doc.url}?size=thumb`,
+      // The caption is optional; the description keeps screen readers served.
+      alt: doc.alt || doc.title || '',
+      title: doc.title || '',
+      width: doc.width ?? 0,
+      height: doc.height ?? 0,
+    })),
     total,
     page,
     pages: Math.max(1, Math.ceil(total / limit)),
   };
-}
-
-/** Every gallery entry, drafts included, for the CMS. */
-export async function getGalleryAdmin(): Promise<GalleryItemView[]> {
-  await dbConnect();
-  // Pick up anything uploaded to the library since this screen was last opened.
-  await syncGalleryFromLibrary();
-  const docs = await GalleryItem.find()
-    .sort({ order: 1, createdAt: -1 })
-    .populate('media', 'url alt width height')
-    .populate('category', 'name slug')
-    .lean();
-  return docs.map(serializeGalleryItem);
-}
-
-/** Categories that actually have published photographs, for the filter bar. */
-export async function getGalleryCategories(): Promise<CategoryView[]> {
-  await dbConnect();
-  const ids = await GalleryItem.distinct('category', { status: 'published' });
-  const docs = await Category.find({ _id: { $in: ids.filter(Boolean) } })
-    .sort({ name: 1 })
-    .lean();
-  return docs.map(serializeCategory).filter((c): c is CategoryView => Boolean(c));
 }
 
 export async function searchArticles(term: string, limit = 12): Promise<ArticleView[]> {
@@ -441,11 +362,10 @@ export async function getMediaUsage(): Promise<Record<string, string[]>> {
     if (!usage[url].includes(label)) usage[url].push(label);
   };
 
-  const [settings, articles, pages, galleryItems] = await Promise.all([
+  const [settings, articles, pages] = await Promise.all([
     Settings.findOne({ singleton: 'site' }).lean(),
     Article.find({ image: { $ne: '' } }).select('title image').lean(),
     Page.find().select('key title image sections').lean(),
-    GalleryItem.find().select('title media').populate('media', 'url').lean(),
   ]);
 
   const s = settings as any;
@@ -462,10 +382,6 @@ export async function getMediaUsage(): Promise<Record<string, string[]>> {
     for (const section of page.sections ?? []) {
       add(section.image, `Page section: ${page.title || page.key}`);
     }
-  }
-
-  for (const item of galleryItems as any[]) {
-    add(item.media?.url, `Gallery${item.title ? `: ${item.title}` : ''}`);
   }
 
   return usage;

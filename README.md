@@ -62,14 +62,12 @@ until its articles are moved or removed.
 or let it always show the newest one.
 
 **Website Pages** — the wording, header image and sections of About Me,
-My Views, Journal, Gallery and Contact.
+My Views, Journal, Journey and Contact.
 
-**Gallery** — the photographs shown on the Gallery page. The Media Library is
-the source: anything uploaded as a *Gallery photograph* appears on the page by
-itself. This screen is where each one is given a title, description, collection
-and date, reordered, hidden or shown. Images uploaded for something else can
-still be added here by hand, and removing one simply files it back under
-general images — it is never deleted.
+**Journey** — the photo gallery at `/journey` is a direct view of the Media
+Library: every image in the library is on it, newest first, captioned by the
+title given to it in the library. There is no separate screen to keep in step —
+uploading publishes, deleting unpublishes.
 
 **Status** — the homepage banner image and the status wording shown over it
 (the line above the name, the name itself, the status sentence and the button).
@@ -118,7 +116,7 @@ shifts because of an odd photograph.
 | Journal article | 1200 × 675 px | 16:9 |
 | About section | 800 × 600 px | 4:3 |
 | Footer background | 1920 × 300 px | ~6.4:1 |
-| Gallery photograph | max 1600 px wide | kept as-is |
+| Journey photograph | max 1600 px wide | kept as-is |
 | Media library | max 1600 px wide | kept as-is |
 
 **File size:** any photo up to 30 MB can be uploaded straight from a phone or
@@ -200,8 +198,8 @@ Page      key (about-me | my-views | journal | journey | contact), title,
           sections[{heading, body, image, link, meta}], seo
 Media     url, filename, dimensions, size, alt, title, purpose, checksum,
           storage (db|s3), bucket, objectKey, thumbnailKey, uploadedBy, status
-Gallery   title, description, media → Media, category → Category, order,
-Item      status (draft|published), takenAt
+(The Journey page needs no model of its own: it reads the Media
+ collection directly.)
 Settings  one document: site, hero, philosophy, about, footer, social,
           featuredArticle → Article
 Message   name, email, subject, message, read

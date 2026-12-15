@@ -84,13 +84,13 @@ export const IMAGE_SPECS: Record<ImagePurpose, ImageSpec> = {
     note: 'A dark, low-contrast image keeps the footer text readable.',
   },
   gallery: {
-    label: 'Gallery photograph',
+    label: 'Journey photograph',
     width: 1600,
     height: 1200,
     ratio: 'any',
     maxBytes: MAX_UPLOAD_BYTES,
     fixed: false,
-    note: 'Shown on the Gallery page. The original proportions are kept, so portrait and landscape photographs both work.',
+    note: 'Any photograph uploaded here is shown on the Journey page. The original proportions are kept, so portrait and landscape both work.',
   },
   general: {
     label: 'Image',

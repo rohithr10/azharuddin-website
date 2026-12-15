@@ -12,31 +12,12 @@
   margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.filter {
-  padding: 0.55rem 1.15rem;
-  border: 1px solid var(--line);
+.count {
+  margin: 0;
   color: var(--text-muted);
   font-size: 0.68rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  transition: all 0.35s var(--ease);
-}
-
-.filter:hover {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.filter[data-active='true'] {
-  background: var(--forest);
-  border-color: var(--forest);
-  color: var(--text-on-dark);
 }
 
 .search {

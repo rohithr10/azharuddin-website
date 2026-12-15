@@ -59,7 +59,7 @@ Objects are laid out as:
 
 ```
 cms-media/
-├── gallery/        photographs shown on the Gallery page
+├── gallery/        photographs shown on the Journey page
 ├── banners/        hero and footer background images
 ├── thumbnails/     article and featured images, plus every asset's thumbnail
 ├── pages/          images used inside page sections

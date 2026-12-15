@@ -12,11 +12,11 @@ checked before handover.
 | My Views | Introduction and viewpoint cards |
 | Journal | Every article, filterable by category |
 | Article page | Title band, full-width photograph, article, share links, previous/next |
-| Gallery | Photograph gallery, filterable by collection and searchable, each photograph opening full screen over a frosted backdrop |
+| Journey | Every photograph in the Media Library, searchable, each one opening full screen over a frosted backdrop |
 | Contact | Contact form, writing to the Content Manager |
 
-Navigation is exactly: About Me · My Views · Journal · Gallery · Contact.
-(The Gallery page's address is `/journey`; `/media` and `/gallery` both redirect to it, so no link breaks.)
+Navigation is exactly: About Me · My Views · Journal · Journey · Contact.
+(The Journey page is at `/journey`; `/media` and `/gallery` both redirect to it, so no link breaks.)
 
 Also included: search across the journal, page titles and descriptions for search engines,
 Open Graph tags for link previews, a sitemap and a robots file.
@@ -27,8 +27,8 @@ Open Graph tags for link previews, a sitemap and a robots file.
 - Categories — add, rename, remove
 - Media library — bulk upload with cropping, search, filtering, titles and descriptions, and
   reuse of any image anywhere through **Choose from Media Library**
-- Gallery — every photograph uploaded as a "Gallery photograph" appears on the page by itself;
-  caption them, group them into collections, reorder them, hide or show them
+- Journey — every photograph in the Media Library is on the page automatically; the library's
+  Title field is the caption, and deleting an image there takes it off the page
 - Status — the homepage banner image and the wording over it
 - Featured story — pick one, or follow the newest published article
 - Website pages — every page except the homepage, each stored in and read from the database
@@ -54,8 +54,8 @@ by an odd-shaped photograph.
 | Reuse | **Choose from Media Library** on the banner, About, footer, article, page header, page sections and the gallery; the chosen image is pointed at, not copied |
 | Protection | An image used by a page, an article or the gallery cannot be deleted — in the screen and on the server |
 | Duplicates | Uploading the same photograph twice reuses the first one instead of storing it again |
-| Gallery (CMS) | Uploading a Gallery photograph puts it on the page with no further step; caption, collection, reorder, hide, show, remove |
-| Gallery page | Collection filter, search, 18 per page with paging, full-screen view over a frosted backdrop with keyboard arrows and Escape |
+| Journey (CMS) | Uploading any image puts it on the page with no further step; the library's Title is its caption; deleting removes it |
+| Journey page | Search, 18 per page with paging, full-screen view over a frosted backdrop with keyboard arrows and Escape, checked at 390/768/1024/1440 px with portrait and landscape photographs |
 | Old addresses | `/media` and `/gallery` redirect permanently to `/journey`; the sitemap lists `/journey` |
 
 Testing was done in Chrome on macOS, at the four widths above, against a local copy of the

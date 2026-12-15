@@ -18,7 +18,7 @@ export default function JourneyError({
   return (
     <section className="section">
       <div className="container" style={{ textAlign: 'center', maxWidth: '46ch' }}>
-        <p className="eyebrow eyebrow--rule">Gallery</p>
+        <p className="eyebrow eyebrow--rule">Journey</p>
         <h1 style={{ marginTop: '1rem' }}>The gallery could not be loaded</h1>
         <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>
           Something went wrong while fetching the photographs. Please try again in a moment.

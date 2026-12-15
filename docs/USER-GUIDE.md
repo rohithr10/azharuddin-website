@@ -12,7 +12,7 @@ This guide walks through each screen in the order you are most likely to need it
 5. [Image sizes at a glance](#5-image-sizes-at-a-glance)
 6. [Categories](#6-categories)
 7. [Media library — and reusing a photo](#7-media-library--and-reusing-a-photo)
-8. [The Gallery](#8-the-gallery)
+8. [The Journey page](#8-the-journey-page)
 9. [The homepage banner and status wording](#9-the-homepage-banner-and-status-wording)
 10. [Choosing the featured story](#10-choosing-the-featured-story)
 11. [Editing the other pages](#11-editing-the-other-pages)
@@ -141,7 +141,7 @@ each photo ends up as, which helps when choosing which picture to use.
 | Featured story | 1200 × 675 px | 16:9 |
 | About section on the homepage | 800 × 600 px | 4:3 |
 | Footer background | 1920 × 300 px | thin strip |
-| Gallery photograph | up to 1600 px wide | kept as it is |
+| Journey photograph | up to 1600 px wide | kept as it is |
 | Media library | up to 1600 px wide | your choice |
 
 **Tip for the homepage banner:** keep the person or subject slightly right of centre, because
@@ -173,22 +173,27 @@ then select one or several files. If you pick several, you crop them one after a
 window shows "1 of 3" so you know where you are.
 
 **Finding things.** Search by file name, title or description, or narrow the list with the
-dropdown — "Header banner", "Journal / article image", "Gallery photograph" and so on.
+dropdown — "Header banner", "Journal / article image", "Journey photograph" and so on.
 The **Grid / List** buttons switch how the list is shown.
 
 **Looking after an image.** Click any picture to open its details on the right:
 
 - its size in pixels and in kilobytes, what it was uploaded for, and when
-- **where it is being used** — an image used on a page, an article or in the Gallery is
-  labelled, and its **Delete** button is switched off until you free it up. This is deliberate:
-  it stops a photograph vanishing from a live page by accident.
-- **Title** and **Description** — the description is what screen readers announce and what
-  search engines read, so it is worth filling in for anything important
+- **where it is being used** — an image used on a page, an article or a setting is labelled,
+  and its **Delete** button is switched off until you free it up. This is deliberate: it stops
+  a photograph vanishing from a live page by accident.
+- **Title** — this is the caption shown with the photograph on the Journey page. Leave it empty
+  for a picture that needs no caption.
+- **Description** — what screen readers announce and what search engines read, so it is worth
+  filling in for anything important
 - **Copy address**, if you ever need the direct link to the image
 
+**Everything here is also on the Journey page.** See
+[section 8](#8-the-journey-page) — there is nothing else to do to publish a photograph.
+
 **Reusing a photo.** Every image field in the Content Manager — the banner, the About photo,
-the footer, an article's picture, a page section, the Gallery — has a
-**Choose from Media Library** button next to **Upload image**.
+the footer, an article's picture, a page section — has a **Choose from Media Library** button
+next to **Upload image**.
 
 ![Choosing an image from the library](images/08-media-picker.png)
 
@@ -199,48 +204,33 @@ whatever you upload there is immediately available everywhere else.
 
 ---
 
-## 8. The Gallery
+## 8. The Journey page
 
-The **Gallery** page is your photo gallery. Visitors see the photographs in a flowing grid,
-can filter them by collection, search them, and click any one to open it full screen — the
-page stays faintly visible, blurred, behind the photograph.
+The **Journey** page is your photo gallery, and it is a direct view of your Media Library:
+**every photograph in the library is on that page**, newest first. There is no second list to
+keep in step — upload a picture and it is published; delete it in the library and it is gone
+from the page.
 
-**Putting a photograph on the page is one step.** Upload it in the Media Library and choose
-**Gallery photograph** as what it is for. That is all — it is on the Gallery page straight
-away. You never have to add it a second time.
+![The Journey page](images/09-journey-page.png)
 
-![The Gallery screen](images/09-gallery.png)
+**Captions.** The **Title** you give an image in the Media Library is its caption. It appears
+under the photograph when a visitor hovers over it, and beneath it in the full-screen view.
+Pictures without a title simply show no caption.
 
-The **Gallery** screen is where you arrange what is already there.
+**Opening a photograph.** Clicking one opens it full screen over a frosted view of the page —
+the page stays faintly visible, blurred, behind it. The arrows (or the ← and → keys) move
+between photographs, and **Escape**, the ✕, or a click outside closes it.
 
-**Adding a picture that was uploaded for something else.** Click **Choose from Media Library**
-at the top, click as many pictures as you like — each one you click is ticked — then
-**Use 4 images** (the number changes with your selection). They move to the bottom of the
-gallery and are re-filed as gallery photographs. To upload something brand new without leaving
-the screen, use **Upload new** inside the same window.
+**Search.** Visitors can search by caption, description or file name.
 
-**For each photograph you can set:**
+**How many are shown.** Eighteen per page; after that visitors get a **Next** link.
 
-- **Title** — shown under the picture when the visitor hovers over it, and above the
-  description when it opens full screen. Leave it empty for a picture that needs no caption.
-- **Description** — a sentence of context, shown in the full-screen view.
-- **Collection** — the group it belongs to. Collections are the same list as your journal
-  categories, and only the ones actually used appear as filter buttons on the page.
-- **Date taken** — optional, for your own record.
+**The heading and introduction** above the photographs are edited under **Website Pages →
+Journey** — see [section 11](#11-editing-the-other-pages).
 
-Click **Save** on a photograph after editing it.
-
-**Order.** The arrows **↑** and **↓** move a photograph up or down. The order here is exactly
-the order visitors see.
-
-**Shown or hidden.** A new photograph starts as **shown**. **Hide** takes it off the website
-while keeping it on this screen, which is useful while you are still deciding.
-
-**Remove** takes the photograph out of the gallery altogether. The picture itself stays in your
-Media Library — filed as a general image — so you can add it back, or use it somewhere else, at
-any time. Nothing is deleted.
-
-Eighteen photographs are shown per page; after that, visitors get a **Next** link.
+**Taking a photograph off the page** means deleting it in the Media Library. If it is also used
+on a page or an article, the library will not let you delete it until you have replaced it
+there — so a picture can never disappear from a live page by accident.
 
 ---
 
@@ -274,9 +264,9 @@ keeps itself up to date every time you publish. Click **Save featured story**.
 
 ## 11. Editing the other pages
 
-**Website Pages** lists About Me, My Views, Gallery, Contact and the Journal introduction.
-The Gallery page's own photographs are managed on the **Gallery** screen, not here — this is
-only its heading and introduction.
+**Website Pages** lists About Me, My Views, Journey, Contact and the Journal introduction.
+For Journey this is only the heading and introduction — the photographs themselves come
+straight from the Media Library.
 
 ![Website pages](images/12-pages-list.png)
 

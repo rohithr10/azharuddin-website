@@ -147,13 +147,13 @@ const PAGES = [
   },
   {
     key: 'journey',
-    eyebrow: 'Gallery',
+    eyebrow: 'Journey',
     title: 'Moments along the way',
     intro:
       'A photographic record of the people, places and occasions that have shaped the work.',
     body: '',
-    // The Gallery page draws its photographs from the media library, which is filled
-    // from the Media Library in the CMS, so it seeds with no text sections.
+    // The Journey page shows every photograph in the media library, so it
+    // seeds with just a heading and introduction.
     sections: [],
   },
   {

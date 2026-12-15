@@ -9,7 +9,7 @@ const ALLOWED: Record<string, { name: string; path: string }> = {
   'about-me': { name: 'About Me', path: '/about-me' },
   'my-views': { name: 'My Views', path: '/my-views' },
   journal: { name: 'Journal', path: '/journal' },
-  journey: { name: 'Gallery', path: '/journey' },
+  journey: { name: 'Journey', path: '/journey' },
   contact: { name: 'Contact', path: '/contact' },
 };
 

@@ -10,11 +10,11 @@ stored in the website's code.
 | Stored there | What it holds |
 | --- | --- |
 | `articles` | Every journal article, published and draft |
-| `pages` | About Me, My Views, Gallery, Contact, Journal |
+| `pages` | About Me, My Views, Journey, Contact, Journal |
 | `settings` | Site name, homepage wording, social links, footer |
 | `categories` | The journal filters and the gallery collections |
 | `media` | **The image files themselves**, as data |
-| `galleryitems` | The Gallery: each photograph's caption, collection, order and whether it is shown |
+| `galleryitems` | Left over from an earlier design and no longer read by the site — safe to drop |
 | `messages` | Contact form enquiries |
 | `users` | The Content Manager sign-in |
 
